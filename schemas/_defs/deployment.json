@@ -1,18 +1,21 @@
 {
   "$id": "cdevents/_defs/deployment",
   "term": "Deployment",
-  "definition": "A Deployment is the act of applying a version of a release unit to one or more target rollouts. A deployment is a canonical SDLC fact, and it is not the pipeline that performed the deployment, but the change to the running system that resulted from it.",
+  "definition": "A Deployment is the act of applying a version of an artifact to an environment. It may be carried out by an automated CD pipeline or as a single manual action, such as a one-off `kubectl apply`; a Deployment does not require an orchestrator or pipeline to exist. A Deployment is that act and its outcome only, not the pipeline or tool that performed it, and not the resulting state of the running service, which the `service` subject describes separately.",
   "notes": [
     "A Deployment fans out to one or more TargetRollouts",
     "A Deployment is not the pipeline or tooling that executed it",
-    "deployment/targetRollout separate the orchestration act of deploying from the entity fact of a running service, mirroring the build/artifact split in CI"
+    "A Deployment does not require an orchestrator or CD pipeline to exist; a single manual action, such as a one-off `kubectl apply`, is still a deployment",
+    "deployment/targetRollout separate the act of deploying from the entity fact of a running service (`service`), mirroring the build/artifact split in CI"
   ],
   "examples": [
     "Deploying myapp v1.2.3 to the production environment across multiple regions",
-    "A Spinnaker pipeline execution that rolls out a service to multiple Kubernetes clusters"
+    "A Spinnaker pipeline execution that rolls out a service to multiple Kubernetes clusters",
+    "A developer manually running `kubectl apply -f deploy.yaml` and reporting the outcome, with no CD pipeline involved"
   ],
   "counterExamples": [
     "The pipeline that performed the deployment",
-    "An individual rollout to a single target (that is a TargetRollout)"
+    "An individual rollout to a single target (that is a TargetRollout)",
+    "The resulting running state of the service (that is `service`)"
   ]
 }

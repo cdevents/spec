@@ -49,6 +49,7 @@ md
 namespace
 notational
 observability
+orchestrator
 param
 pipelinerun
 png
