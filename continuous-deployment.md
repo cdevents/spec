@@ -14,18 +14,20 @@ Continuous Deployment (CD) events are related to continuous deployment pipelines
 
 ## Subjects
 
-This specification defines four subjects in this stage: `environment`, `service`, `deployment`, and `targetRollout`. The term `service` is used to represent a running Artifact. A `service` can represent a binary that is running, a daemon, an application, a docker container. The term `environment` represent any platform which has all the means to run a `service`. A `deployment` is the aggregate act of applying a version of a release unit to one or more `targetRollout`s, and a `targetRollout` is the act of deploying an artifact to a single destination within a tier.
+This specification defines four subjects in this stage: `environment`, `service`, `deployment`, and `targetRollout`. The term `service` is used to represent a running Artifact. A `service` can represent a binary that is running, a daemon, an application, a docker container. The term `environment` represent any platform which has all the means to run a `service`. A `deployment` is the act of applying a version of an artifact to an environment, and a `targetRollout` is the act of deploying an artifact to a single destination within a tier.
 
 | Subject | Description | Predicates |
 |---------|-------------|------------|
 | [`environment`](#environment) | An environment where to run services | [`created`](#environment-created), [`modified`](#environment-modified), [`deleted`](#environment-deleted)|
 | [`service`](#service) | A service | [`deployed`](#service-deployed), [`upgraded`](#service-upgraded), [`rolledback`](#service-rolledback), [`removed`](#service-removed), [`published`](#service-published)|
-| [`deployment`](#deployment) | The aggregate act of deploying a release unit to one or more target rollouts | [`queued`](#deployment-queued), [`started`](#deployment-started), [`finished`](#deployment-finished)|
+| [`deployment`](#deployment) | The act of deploying an artifact to an environment | [`queued`](#deployment-queued), [`started`](#deployment-started), [`finished`](#deployment-finished)|
 | [`targetRollout`](#targetrollout) | The rollout of a deployment to a single destination within a tier | [`queued`](#targetrollout-queued), [`started`](#targetrollout-started), [`finished`](#targetrollout-finished)|
 
 ### `environment`
 
 An `environment` is a platform which may run a `service`.
+
+For the logical environment a deployment targets, such as `production` or `staging`, see [`tier`](schemas/_defs/tier.json).
 
 | Field | Type | Description | Examples |
 |-------|------|-------------|----------|
@@ -47,14 +49,14 @@ A `service` can represent for example a binary that is running, a daemon, an app
 
 ### `deployment`
 
-A `deployment` is the act of applying a version of a release unit to one or more target rollouts. A deployment is a canonical SDLC fact: it represents the change to the running system that resulted from a release, as distinct in meaning from the orchestration that performed it (see [`pipelineRun`](core.md#pipelinerun)). Where a producer's pipeline execution is itself the natural deployment boundary, its `id` MAY be reused as the `deployment` subject's `id`. A deployment fans out to one or more [`targetRollout`](#targetrollout)s.
+A `deployment` is the act of applying a version of an artifact to an environment. It may be carried out by an automated CD pipeline or as a single manual action, such as a one-off `kubectl apply`; a `deployment` does not require an orchestrator or pipeline to exist. A `deployment` is that act and its outcome only, not the pipeline or tool that performed it (see [`pipelineRun`](core.md#pipelinerun)), and not the resulting state of the running service, which `service` describes separately. Where a producer's pipeline execution is itself the natural deployment boundary, its `id` MAY be reused as the `deployment` subject's `id`. A `deployment` fans out to one or more [`targetRollout`](#targetrollout)s.
 
 | Field | Type | Description | Examples |
 |-------|------|-------------|----------|
 | id    | `String` | See [id](spec.md#id-subject)| `dep-8f3a2c` |
 | source | `URI-Reference` | See [source](spec.md#source-subject) | `/cd/deploy-controller` |
 | artifactId | `Purl` | Identifier of the artifact being deployed | `pkg:oci/myapp@sha256%3A0b31b1c02ff458ad9b7b81cbdf8f028bd54699fa151f221d1e8de6817db93427` |
-| environment | `Object` ([`environment`](#environment)) | Reference to the target environment | `{"id": "production"}` |
+| tier | `String` | The logical environment being deployed to, used to compute lead time to deploy. See [tier](schemas/_defs/tier.json) | `production`, `staging`, `development` |
 
 ### `targetRollout`
 
@@ -192,7 +194,7 @@ This event represents an existing instance of a service that has an accessible U
 
 This event represents a deployment that has been accepted and is waiting to begin.
 
-- Event Type: __`dev.cdevents.deployment.queued.0.1.0`__
+- Event Type: __`dev.cdevents.deployment.queued.0.1.0-draft`__
 - Predicate: queued
 - Subject: [`deployment`](#deployment)
 
@@ -201,13 +203,13 @@ This event represents a deployment that has been accepted and is waiting to begi
 | id    | `String` | See [id](spec.md#id-subject)| `dep-8f3a2c` | ✅ |
 | source | `URI-Reference` | See [source](spec.md#source-subject) | | |
 | artifactId | `Purl` | Identifier of the artifact being deployed | `pkg:oci/myapp@sha256%3A0b31b1c02ff458ad9b7b81cbdf8f028bd54699fa151f221d1e8de6817db93427` | ✅ |
-| environment | `Object` ([`environment`](#environment)) | Reference to the target environment | `{"id": "production"}` | ✅ |
+| tier | `String` | The logical environment being deployed to, used to compute lead time to deploy. See [tier](schemas/_defs/tier.json) | `production`, `staging`, `development` | ✅ |
 
 ### [`deployment started`](conformance/deployment_started.json)
 
 This event represents a deployment controller that has begun orchestrating a rollout.
 
-- Event Type: __`dev.cdevents.deployment.started.0.1.0`__
+- Event Type: __`dev.cdevents.deployment.started.0.1.0-draft`__
 - Predicate: started
 - Subject: [`deployment`](#deployment)
 
@@ -216,13 +218,13 @@ This event represents a deployment controller that has begun orchestrating a rol
 | id    | `String` | See [id](spec.md#id-subject)| `dep-8f3a2c` | ✅ |
 | source | `URI-Reference` | See [source](spec.md#source-subject) | | |
 | artifactId | `Purl` | Identifier of the artifact being deployed | `pkg:oci/myapp@sha256%3A0b31b1c02ff458ad9b7b81cbdf8f028bd54699fa151f221d1e8de6817db93427` | ✅ |
-| environment | `Object` ([`environment`](#environment)) | Reference to the target environment | `{"id": "production"}` | ✅ |
+| tier | `String` | The logical environment being deployed to, used to compute lead time to deploy. See [tier](schemas/_defs/tier.json) | `production`, `staging`, `development` | ✅ |
 
 ### [`deployment finished`](conformance/deployment_finished.json)
 
 This event represents a deployment that has completed across all of its target rollouts. `deployment.finished` is the orchestration-side completion fact for a deployment, analogous to `build finished` on the CI side, and is kept separate from the entity-side fact carried by `service.deployed`. Failure semantics are all-or-nothing: if any target rollout fails, `deployment.finished` has `outcome: failure`. Consumers needing per-destination detail should inspect the individual [`targetRollout finished`](#targetrollout-finished) events.
 
-- Event Type: __`dev.cdevents.deployment.finished.0.1.0`__
+- Event Type: __`dev.cdevents.deployment.finished.0.1.0-draft`__
 - Predicate: finished
 - Subject: [`deployment`](#deployment)
 
@@ -231,8 +233,9 @@ This event represents a deployment that has completed across all of its target r
 | id    | `String` | See [id](spec.md#id-subject)| `dep-8f3a2c` | ✅ |
 | source | `URI-Reference` | See [source](spec.md#source-subject) | | |
 | artifactId | `Purl` | Identifier of the artifact being deployed | `pkg:oci/myapp@sha256%3A0b31b1c02ff458ad9b7b81cbdf8f028bd54699fa151f221d1e8de6817db93427` | ✅ |
-| environment | `Object` ([`environment`](#environment)) | Reference to the target environment | `{"id": "production"}` | ✅ |
+| tier | `String` | The logical environment being deployed to, used to compute lead time to deploy. See [tier](schemas/_defs/tier.json) | `production`, `staging`, `development` | ✅ |
 | outcome | `String (enum)` | Outcome of the finished deployment | `success`, `failure`, `cancel`, `error` | ✅ |
+| errors | `String` | In case of error, canceled, or failed deployment, provides details about the failure | `Timeout during execution`, `deployment canceled by user`| |
 
 ### [`targetRollout queued`](conformance/targetrollout_queued.json)
 
