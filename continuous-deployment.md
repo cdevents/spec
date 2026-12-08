@@ -174,6 +174,20 @@ This event represents the removal of a previously deployed service instance and 
 | source | `URI-Reference` | See [source](spec.md#source-subject) | | |
 | environment | `Object` ([`environment`](#environment)) | Reference for the environment where the service runs | `{"id": "1234"}`, `{"id": "maven123, "source": "tekton-dev-123"}` | ✅ |
 
+### [`service published`](conformance/service_published.json)
+
+This event represents an existing instance of a service that has an accessible URL for users to interact with it. This event can be used to let other tools know that the service is ready and also available for consumption.
+
+- Event Type: __`dev.cdevents.service.published.0.3.0`__
+- Predicate: published
+- Subject: [`service`](#service)
+
+| Field | Type | Description | Examples | Required |
+|-------|------|-------------|----------|----------------------------|
+| id    | `String` | See [id](spec.md#id-subject)| `service/myapp`, `daemonset/myapp` | ✅ |
+| source | `URI-Reference` | See [source](spec.md#source-subject) | | |
+| environment | `Object` ([`environment`](#environment)) | Reference for the environment where the service runs | `{"id": "1234"}`, `{"id": "maven123, "source": "tekton-dev-123"}` | ✅ |
+
 ### [`deployment queued`](conformance/deployment_queued.json)
 
 This event represents a deployment that has been accepted and is waiting to begin.
@@ -272,17 +286,3 @@ This event represents a deployment to a specific target rollout that has complet
 | deploymentId | `String` | Reference to the parent [`deployment`](#deployment) | `dep-8f3a2c` | ✅ |
 | outcome | `String (enum)` | Outcome of the finished target rollout | `success`, `failure`, `cancel`, `error` | ✅ |
 | failureType | `String (enum)` | Category of failure, only present when `outcome` is `failure` | `gate`, `build`, `evaluation`, `deployment`, `analysis` | |
-
-### [`service published`](conformance/service_published.json)
-
-This event represents an existing instance of a service that has an accessible URL for users to interact with it. This event can be used to let other tools know that the service is ready and also available for consumption.
-
-- Event Type: __`dev.cdevents.service.published.0.3.0`__
-- Predicate: published
-- Subject: [`service`](#service)
-
-| Field | Type | Description | Examples | Required |
-|-------|------|-------------|----------|----------------------------|
-| id    | `String` | See [id](spec.md#id-subject)| `service/myapp`, `daemonset/myapp` | ✅ |
-| source | `URI-Reference` | See [source](spec.md#source-subject) | | |
-| environment | `Object` ([`environment`](#environment)) | Reference for the environment where the service runs | `{"id": "1234"}`, `{"id": "maven123, "source": "tekton-dev-123"}` | ✅ |
