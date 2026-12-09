@@ -164,6 +164,9 @@ for doc in cloudevents-binding spec links; do
     sed -i ".backup" -e 's;"specversion": "'${OLD_VERSION}'",;"specversion": "'${VERSION}'",;g' "${doc}.md"
 done
 
+# Update normative specversion in spec.md
+sed -i ".backup" -e 's;MUST use a value of `'${OLD_VERSION}'`;MUST use a value of `'${VERSION}'`;g' "spec.md"
+
 # Do not set the release in the main README for in progress releases
 if [[ "${COMMAND}" != "${START_COMMAND}" ]]; then
     sed -i ".backup" -e 's;v'${OLD_VERSION}';v'${VERSION}';g' "README.md"
