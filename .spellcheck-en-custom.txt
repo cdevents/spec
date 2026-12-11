@@ -35,6 +35,9 @@ defs
 deterministically
 emmitted
 english
+enqueue
+enqueued
+enqueueing
 eventdata
 fas
 href
@@ -58,6 +61,7 @@ rollout
 rollouts
 runtime
 sbom
+scheduledexecution
 schemaUri
 schemas
 schemauri
